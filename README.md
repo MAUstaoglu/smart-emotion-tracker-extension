@@ -141,10 +141,6 @@ chrome-extension/
 ## 🔄 Version History
 
 - **v1.0.0**: Initial release with basic emotion detection
-- **v1.1.0**: Added multi-website support
-- **v1.2.0**: Enhanced AI accuracy with fallback models
-- **v1.3.0**: Added statistics dashboard and analytics
-- **v1.4.0**: Improved privacy and local-only processing
 
 ## 🤝 Contributing
 
