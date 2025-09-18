@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Emotion Tracker - Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .debug-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .status-card {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .status-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #495057;
+        }
+        .status-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .debug-console {
+            background: #212529;
+            color: #28a745;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .camera-test {
+            text-align: center;
+            padding: 20px;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <div class="header">
+            <h1>🎭 Emotion Tracker Debug Mode</h1>
+            <p>Check extension status and camera detection</p>
+        </div>
+
+        <div class="debug-info">
+            <h3>🔧 Debug Information</h3>
+            <p>This page runs in debug mode and shows camera feed.</p>
+            <p><strong>URL:</strong> <code>test-debug.html?debug</code></p>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <div class="status-value" id="cameraStatus">❌</div>
+                <div class="status-label">Camera Status</div>
+            </div>
+            <div class="status-card">
+                <div class="status-value" id="modelsStatus">❌</div>
+                <div class="status-label">AI Models</div>
+            </div>
+            <div class="status-card">
+                <div class="status-value" id="detectionStatus">❌</div>
+                <div class="status-label">Face Detection</div>
+            </div>
+            <div class="status-card">
+                <div class="status-value" id="emotionCount">0</div>
+                <div class="status-label">Detection Count</div>
+            </div>
+        </div>
+
+        <div class="camera-test">
+            <h3>📹 Camera Test Area</h3>
+            <p>If the extension is working, camera feed will appear in the top left corner.</p>
+            <p><strong>Note:</strong> Camera feed is only shown in debug mode.</p>
+            
+            <button class="btn btn-primary" onclick="testCameraPermission()">📹 Test Camera Permission</button>
+            <button class="btn btn-success" onclick="testFaceDetection()">🎭 Test Face Detection</button>
+            <button class="btn btn-warning" onclick="clearDebugLog()">🗑️ Clear Log</button>
+        </div>
+
+        <div class="debug-console" id="debugConsole">
+            <div>🎭 Debug console ready...</div>
+            <div>📋 You can see extension logs here</div>
+            <div>🔍 Check camera and face detection status</div>
+        </div>
+
+        <div class="debug-info">
+            <h3>💡 Troubleshooting Tips</h3>
+            <ul>
+                <li><strong>Face not detected:</strong> Look straight at the camera, ensure good lighting</li>
+                <li><strong>Camera not working:</strong> Check camera permission in browser settings</li>
+                <li><strong>Extension not loading:</strong> Check errors in Chrome extension page</li>
+                <li><strong>AI models not loading:</strong> Check your internet connection</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        console.log('🐛 Debug mode active');
+        
+        let debugLog = [];
+        let emotionCount = 0;
+        
+        // Capture console.log and show in debug console
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addDebugLog(args.join(' '));
+        };
+        
+        function addDebugLog(message) {
+            const debugConsole = document.getElementById('debugConsole');
+            const time = new Date().toLocaleTimeString();
+            debugLog.push(`[${time}] ${message}`);
+            
+            // Show last 20 logs
+            if (debugLog.length > 20) {
+                debugLog.shift();
+            }
+            
+            debugConsole.innerHTML = debugLog.map(log => `<div>${log}</div>`).join('');
+            debugConsole.scrollTop = debugConsole.scrollHeight;
+        }
+        
+        function updateStatus(elementId, status, isSuccess = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = status;
+            element.style.color = isSuccess ? '#28a745' : '#dc3545';
+        }
+        
+        async function testCameraPermission() {
+            try {
+                addDebugLog('📹 Testing camera permission...');
+                const stream = await navigator.mediaDevices.getUserMedia({video: true});
+                updateStatus('cameraStatus', '✅', true);
+                addDebugLog('✅ Camera permission successful');
+                stream.getTracks().forEach(track => track.stop());
+            } catch (error) {
+                updateStatus('cameraStatus', '❌');
+                addDebugLog('❌ Camera permission error: ' + error.message);
+            }
+        }
+        
+        function testFaceDetection() {
+            addDebugLog('🎭 Testing face detection system...');
+            // Manually trigger extension's face detection function
+            if (typeof faceapi !== 'undefined') {
+                updateStatus('modelsStatus', '✅', true);
+                addDebugLog('✅ Face-api.js loaded');
+            } else {
+                updateStatus('modelsStatus', '❌');
+                addDebugLog('❌ Face-api.js not loaded');
+            }
+        }
+        
+        function clearDebugLog() {
+            debugLog = [];
+            document.getElementById('debugConsole').innerHTML = '<div>🧹 Debug log cleared</div>';
+        }
+        
+        // Listen to extension messages
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            chrome.runtime.onMessage.addListener((message) => {
+                if (message.action === 'emotionDetected') {
+                    emotionCount++;
+                    updateStatus('emotionCount', emotionCount, true);
+                    updateStatus('detectionStatus', '✅', true);
+                    addDebugLog(`🎭 Emotion detected: ${message.data.emotion} (${Math.round(message.data.confidence * 100)}%)`);
+                }
+            });
+        }
+        
+        // Test when page loads
+        window.addEventListener('load', () => {
+            addDebugLog('🚀 Debug page loaded');
+            setTimeout(testCameraPermission, 1000);
+        });
+        
+        // Check if debug parameter exists in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('debug')) {
+            addDebugLog('🐛 Debug parameter active - Camera feed will be shown');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Emotion Tracker",
+  "version": "2.0",
+  "description": "AI-powered facial emotion detection and logging extension for web browsing",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Emotion Tracker"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://www.netflix.com/*",
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://twitter.com/*",
+        "https://www.tiktok.com/*",
+        "file://*/*test*.html"
+      ],
+      "js": ["face-api.min.js", "emotion-detector.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png", 
+    "128": "icons/icon128.png"
+  }
+}

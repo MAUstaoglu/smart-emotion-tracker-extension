@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            width: 400px;
+            max-height: 600px;
+            padding: 0;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-y: auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .status-bar {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .status-text {
+            font-size: 14px;
+            color: #495057;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: white;
+            border-bottom-color: #667eea;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 20px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .emotion-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .emotion-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .emotion-item:last-child {
+            border-bottom: none;
+        }
+        .emotion-emoji {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        .emotion-details {
+            flex: 1;
+        }
+        .emotion-name {
+            font-weight: 500;
+            color: #495057;
+        }
+        .emotion-meta {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+        .emotion-confidence {
+            font-size: 12px;
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 10px;
+            color: #495057;
+        }
+
+        .chart-container {
+            margin: 15px 0;
+            height: 120px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            padding: 10px;
+        }
+        .chart-bar {
+            background: #667eea;
+            border-radius: 3px 3px 0 0;
+            min-width: 30px;
+            position: relative;
+            margin: 0 2px;
+        }
+        .chart-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        .settings-section {
+            margin: 15px 0;
+        }
+        .settings-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        .website-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .website-tag {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #495057;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 30px 20px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎭 Smart Emotion Tracker</h1>
+        <p>AI-powered facial emotion analysis</p>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-indicator">
+            <span class="status-text" id="statusText">Emotion detection disabled</span>
+            <div class="toggle-switch" id="toggleSwitch"></div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="dashboard">📊 Dashboard</div>
+        <div class="tab" data-tab="logs">📝 Logs</div>
+        <div class="tab" data-tab="settings">⚙️ Settings</div>
+    </div>
+
+    <div class="content">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="todayCount">0</div>
+                    <div class="stat-label">Today's detections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total detections</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-title">Today's Emotion Distribution</div>
+                <div class="chart-container" id="emotionChart">
+                    <div class="no-data">No data yet</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-title">Last Detected Emotion</div>
+                <div id="lastEmotion" class="no-data">Not detected yet</div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div class="tab-content" id="logs">
+            <div class="emotion-list" id="emotionList">
+                <div class="loading">Loading logs...</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="refreshLogs">🔄 Refresh</button>
+                <button class="btn btn-secondary" id="clearLogs">🗑️ Clear</button>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings">
+            <div class="settings-section">
+                <div class="settings-title">Target Websites</div>
+                <div class="website-list" id="websiteList">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-title">Camera Permissions</div>
+                <p style="font-size: 12px; color: #6c757d; margin: 10px 0;">
+                    Camera access is required for emotion detection. 
+                    No images are recorded, only real-time analysis is performed.
+                </p>
+                <button class="btn btn-primary" id="requestCamera">📹 Request Camera Permission</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
